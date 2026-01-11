@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Privacy Policy AI</title>
+    <style>body{font-family:Arial}</style>
+</head>
+<body>
+
+<h1>Privacy Policy Question</h1>
+
+<form id="form">
+    <input type="text" id="question" placeholder="Ask something..." style="width:60%">
+    <button type="submit">Ask</button>
+</form>
+
+<div id="result" style="margin-top:2rem; white-space:pre-wrap"></div>
+
+<script>
+document.getElementById('form').addEventListener('submit', async e => {
+    e.preventDefault();
+    
+    const question = document.getElementById('question').value.trim();
+    if (!question) return;
+
+    const resultDiv = document.getElementById('result');
+    resultDiv.innerHTML = "Thinking...\n";
+
+    try {
+        const res = await fetch('/ask.php', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({question})
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+            let html = `<strong>Domain:</strong> ${data.domain}\n\n`;
+            html += `<strong>Answer:</strong>\n${data.answer}\n\n`;
+            if (data.sources.length > 0) {
+                html += "<strong>Sources:</strong>\n" + data.sources.map(s => "• " + s).join("\n");
+            }
+            resultDiv.innerHTML = html;
+        } else {
+            resultDiv.innerHTML = `Error: ${data.error}`;
+        }
+    } catch (err) {
+        resultDiv.innerHTML = "Failed to reach server\n" + err;
+    }
+});
+</script>
+</body>
+</html>
